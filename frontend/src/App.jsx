@@ -1,24 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function App() {
   const [message, setMessage] = useState("");
-  const [reply, setReply] = useState("");
+  const [notes, setNotes] = useState([]);
 
-  const sendMessage = async () => {
-    const response = await fetch("http://localhost:3000/message", {
+  const saveNote = async () => {
+    await fetch("http://localhost:3000/notes", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        message: message,
+        content: message,
       }),
     });
 
+    fetchNotes();
+
+    setMessage("");
+  };
+
+  const fetchNotes = async () => {
+    const response = await fetch("http://localhost:3000/notes");
+
     const data = await response.json();
 
-    setReply(data.reply);
+    setNotes(data);
   };
+
+  useEffect(() => {
+    fetchNotes();
+  }, []);
 
   return (
     <div>
@@ -26,14 +38,18 @@ function App() {
 
       <input
         type="text"
-        placeholder="Type something..."
+        placeholder="Write note..."
         value={message}
         onChange={(e) => setMessage(e.target.value)}
       />
 
-      <button onClick={sendMessage}>Send</button>
+      <button onClick={saveNote}>Save Note</button>
 
-      <p>{reply}</p>
+      <h2>Saved Notes</h2>
+
+      {notes.map((note) => (
+        <p key={note.id}>{note.content}</p>
+      ))}
     </div>
   );
 }
